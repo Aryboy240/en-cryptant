@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>En Cryptant: hide messages in chess games</title>
+  <meta name="description" content="Hide a message or file inside a chess game that looks like real chess, or play against your own secret.">
+  <meta property="og:title" content="En Cryptant">
+  <meta property="og:description" content="Hide a message inside a chess game that looks like real chess, or play against your own secret.">
+  <meta property="og:image" content="https://aryboy240.github.io/en-cryptant/social.png">
+  <meta name="theme-color" content="#c3d8e4">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header>
+    <h1>En Cryptant</h1>
+    <p>Hide a message in a game of chess. The moves <em>are</em> the message.</p>
+  </header>
+
+  <main class="card">
+    <section class="table" aria-label="Chessboard">
+      <div id="board"></div>
+      <div class="controls" id="controls">
+        <button type="button" id="play" class="quiet">Play</button>
+        <button type="button" id="back" class="quiet" aria-label="Previous move">◂</button>
+        <input type="range" id="seek" min="0" max="0" value="0" aria-label="Move">
+        <button type="button" id="forward" class="quiet" aria-label="Next move">▸</button>
+        <output id="where"></output>
+      </div>
+      <figure id="odds" hidden>
+        <figcaption id="odds-text"></figcaption>
+        <div class="line"><div id="slices"></div><i id="needle"></i></div>
+        <div class="delivery"><span id="delivery-bar"></span></div>
+        <small id="delivery-text"></small>
+      </figure>
+    </section>
+
+    <section class="desk">
+      <nav role="tablist" aria-label="What to do">
+        <button role="tab" id="tab-hide" aria-controls="hide">Hide</button>
+        <button role="tab" id="tab-read" aria-controls="read">Read</button>
+        <button role="tab" id="tab-duel" aria-controls="duel">Duel</button>
+      </nav>
+
+      <form id="hide" role="tabpanel" aria-labelledby="tab-hide">
+        <label for="message">Your message</label>
+        <textarea id="message" rows="4" maxlength="20000" placeholder="Meet me at the old bridge at midnight."></textarea>
+        <p class="row"><label class="link" for="file">Hide a file instead</label><input type="file" id="file" class="offscreen"><span id="file-name"></span></p>
+        <div data-options></div>
+        <button class="go" type="submit">Hide it in a game</button>
+        <p class="note" id="estimate"></p>
+      </form>
+
+      <form id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
+        <label for="pgn">A chess game (PGN)</label>
+        <textarea id="pgn" rows="7" spellcheck="false" placeholder="1. e4 e5 2. Nf3 ..."></textarea>
+        <p class="row"><label class="link" for="pgn-file">Open a PGN or postcard</label><input type="file" id="pgn-file" class="offscreen" accept=".pgn,.txt,.png,image/png,text/plain"></p>
+        <p class="row samples">Or try: <button type="button" class="link" data-sample="opera">Morphy, 1858</button> <button type="button" class="link" data-sample="immortal">Anderssen, 1851</button> <button type="button" class="link" data-sample="planted">One with a secret</button></p>
+        <label for="read-pass">Passphrase <small>if it has one</small></label>
+        <input id="read-pass" type="password" autocomplete="off">
+        <button class="go" type="submit">Look for a message</button>
+      </form>
+
+      <form id="duel" role="tabpanel" aria-labelledby="tab-duel" hidden>
+        <p>Write a secret, then play against it. Your opponent's moves spell it out, whatever you do. Afterwards, the game itself carries the message.</p>
+        <label for="duel-message">Your opponent's secret</label>
+        <textarea id="duel-message" rows="2" maxlength="300" placeholder="Checkmate!"></textarea>
+        <fieldset class="choice"><legend>You play</legend>
+          <label><input type="radio" name="side" value="white" checked><span>White</span></label>
+          <label><input type="radio" name="side" value="black"><span>Black</span></label>
+        </fieldset>
+        <div data-options></div>
+        <button class="go" type="submit">Start the game</button>
+        <p class="note" id="duel-estimate"></p>
+      </form>
+
+      <div id="result" aria-live="polite" hidden></div>
+    </section>
+  </main>
+
+  <section class="about">
+    <div>
+      <h2>How it works</h2>
+      <p>A small chess engine looks at each position and gives every legal move a slice of a line. Good moves get wide slices, blunders get slivers. Your message is one long number, and it points somewhere on that line. Whatever slice it lands in gets played, and the engine moves on.</p>
+      <p>The reader's engine draws the same slices, sees which move was played, and works out the number. It's arithmetic coding, run backwards.</p>
+    </div>
+    <div>
+      <h2>Why chess by post?</h2>
+      <p>In 1943, US and Canadian censors <a href="https://www.vice.com/en/article/the-spy-who-checkmated-me-why-postal-chess-was-banned-during-wartime">started targeting postal chess</a>, blotting out the boards on servicemen's cards in case the moves were code. This is what they were worried about.</p>
+      <p>Everything runs in your browser and nothing is uploaded. It's a toy, though: don't trust it with anything that matters. <a href="https://github.com/Aryboy240/en-cryptant">Source code</a></p>
+    </div>
+  </section>
+
+  <template id="options">
+    <fieldset class="choice"><legend>Playing style</legend>
+      <label><input type="radio" value="casual"><span>Casual</span></label>
+      <label><input type="radio" value="club"><span>Club</span></label>
+      <label><input type="radio" value="master"><span>Master</span></label>
+      <label><input type="radio" value="chaos"><span>Chaos</span></label>
+    </fieldset>
+    <p class="note" data-style-note></p>
+    <label>Passphrase <small>optional</small><input type="password" autocomplete="new-password"></label>
+  </template>
+  <dialog id="promote" aria-label="Promote to"></dialog>
+  <script type="module" src="/src/web/main.ts"></script>
+</body>
+</html>
